@@ -1,0 +1,34 @@
+import 'package:flutter/material.dart';
+import 'theme/app_theme.dart';
+import 'screens/splash_screen.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/auth/signup_screen.dart';
+import 'screens/complaint/complaint_form_screen.dart';
+import 'screens/complaint/complaint_details_screen.dart';
+import 'screens/home/home_screen.dart';
+
+void main() {
+  runApp(const CitizenApp());
+}
+
+class CitizenApp extends StatelessWidget {
+  const CitizenApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Citizen App',
+      theme: AppTheme.lightTheme,
+      debugShowCheckedModeBanner: false,
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        '/login': (context) => const LoginScreen(),
+        '/signup': (context) => const SignupScreen(),
+        '/home': (context) => const HomeScreen(),
+        '/complaint_register': (context) => const ComplaintFormScreen(),
+        '/complaint_details': (context) => const ComplaintDetailsScreen(),
+      },
+    );
+  }
+}
