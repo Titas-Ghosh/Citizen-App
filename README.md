@@ -1,21 +1,44 @@
-<<<<<<< HEAD
-# citizen_app
+# 🚧 Citizen App 
 
-A new Flutter project.
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Development-yellow?style=for-the-badge)
 
-## Getting Started
+**Citizen App** is a community-driven mobile application that empowers users to report road hazards (potholes, damaged roads) directly to authorities. By crowdsourcing data with geolocation and images, we aim to improve urban infrastructure maintenance.
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## 📱 App Overview
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+This repository contains the source code for the mobile client. The app is designed to be intuitive and fast, allowing users to report issues in under 30 seconds.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-=======
-# irama-app2
-Citizen Reporting Application
->>>>>>> 3f7f077d553a0733efd556b310dcc3ab7cb5ddf6
+### **Core Features (Milestone 0)**
+* **Authentication:** Secure Login and Sign Up screens.
+* **Dashboard:** Central hub to view options.
+* **Reporting:** Interface to capture photos and describe road damage.
+* **History:** View a list of past submitted complaints.
+
+---
+
+## 📸 Screenshots
+
+| Login Screen | Dashboard | Report Issue |
+|:---:|:---:|:---:|
+| <img src="docs/Login page.png" width="200"> | <img src="docs/Home page.png" width="200"> | <img src="docs/Complaint page.png" width="200"> |
+*(Note: Screenshots are stored in the `/docs` folder)*
+
+---
+
+## 📂 Project Structure
+
+The project follows a feature-first architecture for scalability:
+
+```text
+lib/
+├── main.dart              # Entry point & Theme
+├── screens/
+│   ├── auth/              # Login & Signup Logic
+│   ├── complaint/         # Create & View Complaint Screens
+│   └── home/              # Dashboard & History
+└── widgets/               # Reusable UI Components
+docs/                      # Documentation & Assets
