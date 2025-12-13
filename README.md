@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # citizen_app
 
 A new Flutter project.
@@ -14,3 +15,7 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+=======
+# irama-app2
+Citizen Reporting Application
+>>>>>>> 3f7f077d553a0733efd556b310dcc3ab7cb5ddf6
