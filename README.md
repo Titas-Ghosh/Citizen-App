@@ -47,41 +47,60 @@ lib/
 docs/                      # Documentation & Assets
 
 
-🚀 Getting Started
-Follow these instructions to run the project locally.
+## 🚀 Getting Started
 
-Prerequisites
-Flutter SDK installed.
+Follow these instructions to set up and run the project locally.
 
-A Firebase Project (You must add your own google-services.json).
+### 📋 Prerequisites
 
-Installation
-Clone the repository:
+Before you begin, ensure you have the following installed:
+* **Flutter SDK** (Latest stable version)
+* **A Firebase Project** (You will need to generate your own `google-services.json`)
 
-Bash
+---
 
-git clone [https://github.com/faizcodebase/irama-app2.git](https://github.com/faizcodebase/irama-app2.git)
+### 🛠️ Installation
+
+**1. Clone the repository**
+
+```bash
+# Clone the repo into a folder named 'citizen_app'
+git clone [https://github.com/faizcodebase/irama-app2.git](https://github.com/faizcodebase/irama-app2.git) citizen_app
+
+# Navigate into the project directory
 cd citizen_app
+
+# Switch to the development branch
 git checkout dev
-Install Dependencies:
 
-Bash
+**2. Install Dependencies**
 
+```bash
 flutter pub get
-Firebase Setup (Crucial):
 
-Create a project in Firebase Console.
 
-Download google-services.json (Android) and place it in android/app/.
+***3. Firebase Setup (Crucial)***
 
-(If running on Web/iOS, ensure appropriate config files are added).
+[!IMPORTANT] This step is required to run the app.
 
-Run the App:
+Create a new project in the Firebase Console.
 
-Bash
+Download the google-services.json file (for Android).
 
+Place the file in the android/app/ directory of this project.
+
+If running on Web or iOS, ensure the appropriate firebase_options.dart or GoogleService-Info.plist files are added.
+
+▶️ Run the App
+Once the setup is complete, run the application using:
+
+```bash
 flutter run
-📄 Documentation
+```
+
+---
+
+## 📄 Documentation
 For detailed information on the authentication flow and backend setup, please refer to:
 
-Milestone 1: Authentication Docs
+🔐 Milestone 1: Authentication Docs
