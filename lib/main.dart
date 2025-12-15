@@ -7,7 +7,11 @@ import 'screens/complaint/complaint_form_screen.dart';
 import 'screens/complaint/complaint_details_screen.dart';
 import 'screens/home/home_screen.dart';
 
-void main() {
+import 'package:firebase_core/firebase_core.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   runApp(const CitizenApp());
 }
 

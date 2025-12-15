@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "3432283702",
+    "project_id": "citizen-app-a3c14",
+    "storage_bucket": "citizen-app-a3c14.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3432283702:android:549c48c7c170671089e297",
+        "android_client_info": {
+          "package_name": "com.example.citizen_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsXzR_lNNI3NhgeVVow2jLTd6up_8Sxqw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
