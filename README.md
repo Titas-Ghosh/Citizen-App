@@ -3,7 +3,7 @@
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
 ![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Milestone%201%20Complete-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Milestone%202%20Complete-success?style=for-the-badge)
 
 **Citizen App** is a community-driven mobile application that empowers users to report road hazards (potholes, damaged roads) directly to authorities. By crowdsourcing data with geolocation and images, we aim to improve urban infrastructure maintenance.
 
@@ -13,13 +13,14 @@
 
 This repository contains the source code for the mobile client. The app connects to a **Firebase Backend** to manage user accounts and secure data storage.
 
-### **Project Status: Milestone 1**
-Current focus: **Backend Integration & Authentication**
+### **Project Status: Milestone 2**
+Current focus: **Complaint Registration & History (Base64 Storage Workaround)**
 
-- [x] **Authentication:** Secure Login and Sign Up via Firebase Auth.
+- [x] **Authentication:** Secure Login and Sign Up via Firebase Auth (Email/Google).
 - [x] **Navigation:** Complete routing flow (Auth -> Dashboard).
-- [ ] **Reporting:** Camera integration and upload logic (In Progress).
-- [ ] **History:** Fetching user reports from Firestore (Planned).
+- [x] **Reporting:** Camera integration, Location fetching, and Base64-to-Firestore storage.
+- [x] **History:** Real-time list of user reports with status tracking.
+- [ ] **Profile:** User settings and logout (Planned).
 
 ---
 
@@ -103,4 +104,6 @@ flutter run
 ## 📄 Documentation
 For detailed information on the authentication flow and backend setup, please refer to:
 
-🔐 Milestone 1: Authentication Docs
+[🔐 Milestone 1: Authentication Docs](docs/milestone_1.md)
+|
+[📸 Milestone 2: Complaint Core Features](docs/milestone_2.md)

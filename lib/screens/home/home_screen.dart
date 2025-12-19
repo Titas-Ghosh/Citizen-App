@@ -64,8 +64,8 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.history_edu_outlined,
                   color: colorScheme.secondaryContainer,
                   onTap: () {
-                     // Todo: Navigate to History logic
-                     Navigator.pushNamed(context, '/complaint_details'); // Reusing details screen as placeholder for list
+                     // Navigate to History logic
+                     Navigator.pushNamed(context, '/complaint_list');
                   },
                   textColor: colorScheme.onSecondaryContainer,
                 ),
