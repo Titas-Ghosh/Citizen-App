@@ -28,7 +28,7 @@ Current focus: **Complaint Registration & History (Base64 Storage Workaround)**
 
 | Login Screen | Dashboard | Report Issue |
 |:---:|:---:|:---:|
-| <img src="docs/Login page with google sign in option.png" width="200"> | <img src="docs/Home page.png" width="200"> | <img src="docs/Complaint page.png" width="200"> |
+| <img src="docs/Login page with google sign in option.png" width="200"> | <img src="docs/Home page.png" width="200"> | <img src="docs/Complaint Creation Page.png" width="200"> |
 *(Note: Screenshots are stored in the `/docs` folder)*
 
 ---
