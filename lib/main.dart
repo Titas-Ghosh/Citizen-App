@@ -7,6 +7,8 @@ import 'screens/complaint/complaint_form_screen.dart';
 import 'screens/complaint/complaint_list_screen.dart';
 import 'screens/complaint/complaint_details_screen.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/profile/profile_screen.dart';
+import 'screens/map/map_screen.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 
@@ -31,6 +33,8 @@ class CitizenApp extends StatelessWidget {
         '/login': (context) => const LoginScreen(),
         '/signup': (context) => const SignupScreen(),
         '/home': (context) => const HomeScreen(),
+        '/profile': (context) => const ProfileScreen(),
+        '/map': (context) => const MapScreen(),
         '/complaint_list': (context) => const ComplaintListScreen(),
         '/complaint_register': (context) => const ComplaintFormScreen(),
         '/complaint_details': (context) => const ComplaintDetailsScreen(),

@@ -26,7 +26,7 @@ class HomeScreen extends StatelessWidget {
             actions: [
               IconButton(
                 onPressed: () {
-                  // Todo: Profile/Settings
+                  Navigator.pushNamed(context, '/profile');
                 },
                 icon: const Icon(Icons.account_circle_outlined),
                 iconSize: 32,
@@ -68,6 +68,18 @@ class HomeScreen extends StatelessWidget {
                      Navigator.pushNamed(context, '/complaint_list');
                   },
                   textColor: colorScheme.onSecondaryContainer,
+                ),
+                const SizedBox(height: 16),
+                // Map Action Card
+                _ActionCard(
+                  title: 'Map View',
+                  subtitle: 'Visualise reports',
+                  icon: Icons.map_outlined,
+                  color: Colors.teal.shade100,
+                  onTap: () {
+                     Navigator.pushNamed(context, '/map');
+                  },
+                  textColor: Colors.teal.shade900,
                 ),
                 const SizedBox(height: 32),
                 Text(
