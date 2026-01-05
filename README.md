@@ -11,7 +11,7 @@
 
 ## 📱 App Overview
 
-This repository contains the source code for the mobile client. The app connects to a **Firebase Backend** to manage user accounts and secure data storage.
+This repository contains the **Citizen Client** source code. A separate Admin App will be used by authorities to manage and resolve complaints.
 
 ### **Project Status: Milestone 3**
 Current focus: **Profile Management & Interactive Maps**
@@ -20,7 +20,7 @@ Current focus: **Profile Management & Interactive Maps**
 - [x] **Reporting:** Camera, Location, and Base64 Storage.
 - [x] **History:** Real-time list & Status tracking.
 - [x] **Map:** Visualize reports on OpenStreetMap.
-- [ ] **Admin:** Resolving complaints (Planned).
+- [ ] **Admin Features:** Moved to dedicated **Admin App** (as per project requirement).
 
 ---
 
