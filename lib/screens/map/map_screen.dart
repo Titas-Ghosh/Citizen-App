@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../models/complaint.dart';
+import '../../services/api_service.dart';
 import '../complaint/complaint_details_screen.dart';
 
 class MapScreen extends StatefulWidget {
@@ -13,9 +14,35 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  // Default to a central location (e.g., India center) or user's last known location
-  // ideally we would get the user's current location here
-  final LatLng _initialCenter = const LatLng(20.5937, 78.9629); 
+  final LatLng _initialCenter = const LatLng(20.5937, 78.9629);
+  final ApiService _apiService = ApiService();
+
+  List<Complaint>? _complaints;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadComplaints();
+  }
+
+  Future<void> _loadComplaints() async {
+    try {
+      final complaints = await _apiService.getMyComplaints();
+      if (mounted) {
+        setState(() {
+          _complaints = complaints;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,90 +57,77 @@ class _MapScreenState extends State<MapScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Complaint Map')),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('complaints')
-            .where('userId', isEqualTo: user.uid)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _buildMap(theme),
+    );
+  }
 
-          final docs = snapshot.data!.docs;
-          final markers = docs.map((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            final lat = data['latitude'] as double?;
-            final lng = data['longitude'] as double?;
-            final category = data['category'] as String? ?? 'Issue';
-
-            if (lat == null || lng == null) return null;
-
-            return Marker(
-              point: LatLng(lat, lng),
-              width: 80,
-              height: 80,
-              child: GestureDetector(
-                onTap: () {
-                   Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ComplaintDetailsScreen(
-                          complaintId: doc.id,
-                          data: data,
-                        ),
-                      ),
-                    );
-                },
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.location_on,
-                      color: theme.colorScheme.error,
-                      size: 40,
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.1),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        category,
-                        style: theme.textTheme.labelSmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+  Widget _buildMap(ThemeData theme) {
+    final markers = (_complaints ?? []).where((c) {
+      return c.latitude != 0 && c.longitude != 0;
+    }).map((complaint) {
+      return Marker(
+        point: LatLng(complaint.latitude, complaint.longitude),
+        width: 80,
+        height: 80,
+        child: GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ComplaintDetailsScreen(
+                  complaint: complaint,
                 ),
               ),
             );
-          }).whereType<Marker>().toList();
-
-          return FlutterMap(
-            options: MapOptions(
-              initialCenter: markers.isNotEmpty 
-                  ? markers.first.point 
-                  : _initialCenter,
-              initialZoom: 5.0,
-            ),
+          },
+          child: Column(
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.citizen_app',
+              Icon(
+                Icons.location_on,
+                color: theme.colorScheme.error,
+                size: 40,
               ),
-              MarkerLayer(markers: markers),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(8),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+                child: Text(
+                  complaint.category,
+                  style: theme.textTheme.labelSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
-          );
-        },
+          ),
+        ),
+      );
+    }).toList();
+
+    return FlutterMap(
+      options: MapOptions(
+        initialCenter: markers.isNotEmpty
+            ? markers.first.point
+            : _initialCenter,
+        initialZoom: 5.0,
       ),
+      children: [
+        TileLayer(
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          userAgentPackageName: 'com.example.citizen_app',
+        ),
+        MarkerLayer(markers: markers),
+      ],
     );
   }
 }

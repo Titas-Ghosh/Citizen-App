@@ -1,10 +1,9 @@
 import 'dart:io';
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../services/api_service.dart';
 
 class ComplaintFormScreen extends StatefulWidget {
   const ComplaintFormScreen({super.key});
@@ -124,23 +123,13 @@ class _ComplaintFormScreenState extends State<ComplaintFormScreen> {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) throw 'User not logged in';
 
-      // 1. Convert Image to Base64 (No Storage Bucket needed)
-      final bytes = await _imageFile!.readAsBytes();
-      final String base64Image = 'data:image/jpeg;base64,${base64Encode(bytes)}';
-
-      // 2. Save Data to Firestore
-      await FirebaseFirestore.instance.collection('complaints').add({
-        'userId': user.uid,
-        'userEmail': user.email,
-        'userName': user.displayName ?? 'Anonymous',
-        'category': _selectedCategory,
-        'description': _descriptionController.text.trim(),
-        'imageUrl': base64Image, // Saving base64 string directly
-        'latitude': _currentPosition!.latitude,
-        'longitude': _currentPosition!.longitude,
-        'status': 'Pending',
-        'timestamp': FieldValue.serverTimestamp(),
-      });
+      await ApiService().submitComplaint(
+        imageFile: _imageFile!,
+        category: _selectedCategory!,
+        description: _descriptionController.text.trim(),
+        latitude: _currentPosition!.latitude,
+        longitude: _currentPosition!.longitude,
+      );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
