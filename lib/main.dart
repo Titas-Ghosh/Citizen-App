@@ -26,6 +26,9 @@ class CitizenApp extends StatelessWidget {
     return MaterialApp(
       title: 'Citizen App',
       theme: AppTheme.lightTheme,
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      ),
       debugShowCheckedModeBanner: false,
       initialRoute: '/',
       routes: {

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart' as gsi;
+import '../../services/api_service.dart';
+import '../../widgets/spring_tap_widget.dart';
+import '../../widgets/staggered_enter_anim.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -10,78 +13,32 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
   bool _isLoading = false;
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _login() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() => _isLoading = true);
-      try {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: _emailController.text.trim(),
-          password: _passwordController.text.trim(),
-        );
-        if (mounted) {
-          Navigator.pushReplacementNamed(context, '/home');
-        }
-      } on FirebaseAuthException catch (e) {
-        if (mounted) {
-           String message = 'Authentication failed';
-           if (e.code == 'user-not-found') {
-             message = 'No user found for that email.';
-           } else if (e.code == 'wrong-password') {
-             message = 'Wrong password provided.';
-           } else if (e.code == 'invalid-credential') {
-             message = 'Invalid email or password.';
-           }
-           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(message)),
-          );
-        }
-      } catch (e) {
-        if (mounted) {
-           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error: $e')),
-          );
-        }
-      } finally {
-        if (mounted) setState(() => _isLoading = false);
-      }
-    }
-  }
 
   Future<void> _signInWithGoogle() async {
     setState(() => _isLoading = true);
     try {
-      // Trigger the authentication flow
       final gsi.GoogleSignInAccount? googleUser = await gsi.GoogleSignIn().signIn();
-
       if (googleUser == null) {
-        // The user canceled the sign-in
         setState(() => _isLoading = false);
-        return;
+        return; // User cancelled the sign-in
       }
-
-      // Obtain the auth details from the request
+      
       final gsi.GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-
-      // Create a new credential
+      
+      // 1. Firebase Auth (Still helpful if using Firebase Storage images later, or profile pic)
       final OAuthCredential credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
-
-      // Once signed in, return the UserCredential
       await FirebaseAuth.instance.signInWithCredential(credential);
+
+      // 2. Setup JWT Auth with iRAMA Backend
+      if (googleAuth.idToken != null) {
+        await ApiService().loginWithGoogle(googleAuth.idToken!);
+      } else {
+        throw Exception("Failed to get Google ID Token");
+      }
 
       if (mounted) {
         Navigator.pushReplacementNamed(context, '/home');
@@ -89,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Google Sign-In failed: $e')),
+          SnackBar(content: Text('Sign-In failed: $e')),
         );
       }
     } finally {
@@ -103,101 +60,82 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
-          child: SingleChildScrollView(
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 40),
-                   Image.asset(
-                    'assets/images/logo.jpg',
-                    width: 120, // Adjusted size for login screen
-                    height: 120,
-                  ),
-                  const SizedBox(height: 40),
-                  Text(
-                    'Welcome Back',
-                    style: Theme.of(context).textTheme.displayMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 10),
-                   Text(
-                    'Login to continue',
-                    style: Theme.of(context).textTheme.bodyLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 40),
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email_outlined),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Spacer(),
+              StaggeredEnterAnim(
+                delay: 0,
+                child: Center(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+                          blurRadius: 20,
+                          spreadRadius: 5,
+                        ),
+                      ],
                     ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your email';
-                      }
-                      if (!value.contains('@')) {
-                        return 'Please enter a valid email';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock_outline),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
-                      }
-                      if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: _isLoading ? null : _login,
-                    child: _isLoading 
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                      : const Text('Login'),
-                  ),
-                  const SizedBox(height: 16),
-                  const Row(
-                    children: [
-                      Expanded(child: Divider()),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: Text('OR'),
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/logo.jpg',
+                        width: 150, 
+                        height: 150,
+                        fit: BoxFit.cover,
                       ),
-                      Expanded(child: Divider()),
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: _isLoading ? null : _signInWithGoogle,
-                    icon: const Icon(Icons.g_mobiledata, size: 28), // Simple Google Icon
-                    label: const Text('Sign in with Google'),
-                  ),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    onPressed: () {
-                       Navigator.pushNamed(context, '/signup');
-                    },
-                    child: const Text('Don\'t have an account? Sign Up'),
-                  ),
-                ],
+                ),
               ),
-            ),
+              const SizedBox(height: 48),
+              StaggeredEnterAnim(
+                delay: 150,
+                child: Text(
+                  'Welcome to Citizen App',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 16),
+              StaggeredEnterAnim(
+                delay: 250,
+                child: Text(
+                  'Please sign in with your Google account to submit and track your complaints securely.',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: 64),
+              StaggeredEnterAnim(
+                delay: 350,
+                child: SpringTapWidget(
+                  child: OutlinedButton.icon(
+                    onPressed: _isLoading ? null : _signInWithGoogle,
+                    icon: _isLoading 
+                        ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.g_mobiledata, size: 36),
+                    label: const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16.0),
+                      child: Text('Sign in with Google', style: TextStyle(fontSize: 16)),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      side: BorderSide(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)),
+                    ),
+                  ),
+                ),
+              ),
+              const Spacer(flex: 2),
+            ],
           ),
         ),
       ),

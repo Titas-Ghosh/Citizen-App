@@ -1,60 +1,46 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../models/complaint.dart';
 
 class ComplaintDetailsScreen extends StatelessWidget {
-  final String? complaintId;
-  final Map<String, dynamic>? data;
+  final Complaint? complaint;
 
   const ComplaintDetailsScreen({
     super.key,
-    this.complaintId,
-    this.data,
+    this.complaint,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Handle case where arguments are passed via Navigator.pushNamed
-    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-    final finalData = data ?? args;
-
-    if (finalData == null) {
+    if (complaint == null) {
       return const Scaffold(
         body: Center(child: Text('No complaint data found')),
       );
     }
 
     final theme = Theme.of(context);
-    final String status = finalData['status'] ?? 'Pending';
-    final bool isResolved = status == 'Resolved';
+    final c = complaint!;
+    final bool isResolved = c.status == 'resolved';
 
-    // Image Handling
     Widget imageWidget;
-    try {
-      final String? imageUrl = finalData['imageUrl'];
-      if (imageUrl != null && imageUrl.startsWith('data:image')) {
-          final base64String = imageUrl.split(',').last;
-          imageWidget = Image.memory(
-            base64Decode(base64String),
-            fit: BoxFit.cover,
-            width: double.infinity,
-            errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.broken_image, size: 48)),
-          );
-      } else {
-          imageWidget = Container(
-            color: Colors.grey[200],
-            child: const Center(child: Icon(Icons.image_not_supported, size: 48, color: Colors.grey)),
-          );
-      }
-    } catch (e) {
-      imageWidget = const Center(child: Icon(Icons.error));
+    if (c.imageUrl != null && c.imageUrl!.isNotEmpty) {
+      imageWidget = Image.network(
+        c.imageUrl!,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        errorBuilder: (_, __, ___) => const Center(
+          child: Icon(Icons.broken_image, size: 48),
+        ),
+      );
+    } else {
+      imageWidget = Container(
+        color: Colors.grey[200],
+        child: const Center(
+          child: Icon(Icons.image_not_supported, size: 48, color: Colors.grey),
+        ),
+      );
     }
 
-    // Date Formatting
-    final timestamp = finalData['timestamp'] as Timestamp?;
-    final dateStr = timestamp != null 
-        ? DateTime.fromMillisecondsSinceEpoch(timestamp.millisecondsSinceEpoch).toString()
-        : 'Unknown Date';
+    final dateStr = c.createdAt ?? 'Unknown Date';
 
     return Scaffold(
       body: CustomScrollView(
@@ -81,7 +67,7 @@ class ComplaintDetailsScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        status.toUpperCase(),
+                        c.status.toUpperCase(),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -89,10 +75,10 @@ class ComplaintDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    
+
                     // Category & Title
                     Text(
-                      finalData['category'] ?? 'Category',
+                      c.category,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -110,7 +96,16 @@ class ComplaintDetailsScreen extends StatelessWidget {
                     _DetailItem(
                       icon: Icons.description_outlined,
                       title: 'Description',
-                      content: finalData['description'] ?? 'No description provided.',
+                      content: c.description,
+                      theme: theme,
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Verification Status
+                    _DetailItem(
+                      icon: Icons.verified_outlined,
+                      title: 'Verification',
+                      content: c.verificationStatus,
                       theme: theme,
                     ),
                     const SizedBox(height: 24),
@@ -119,7 +114,7 @@ class ComplaintDetailsScreen extends StatelessWidget {
                     _DetailItem(
                       icon: Icons.location_on_outlined,
                       title: 'Location',
-                      content: 'Lat: ${finalData['latitude']}\nLong: ${finalData['longitude']}',
+                      content: 'Lat: ${c.latitude}\nLong: ${c.longitude}${c.address != null && c.address!.isNotEmpty ? '\n${c.address}' : ''}',
                       theme: theme,
                     ),
                     const SizedBox(height: 24),
@@ -128,7 +123,7 @@ class ComplaintDetailsScreen extends StatelessWidget {
                     _DetailItem(
                       icon: Icons.person_outline,
                       title: 'Reported By',
-                      content: '${finalData['userName'] ?? 'Anonymous'}\n${finalData['userEmail'] ?? ''}',
+                      content: '${c.userName ?? 'Anonymous'}\n${c.userEmail ?? ''}',
                       theme: theme,
                     ),
                   ],

@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import '../../services/api_service.dart';
+import '../../widgets/spring_tap_widget.dart';
+import '../../widgets/staggered_enter_anim.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   Future<void> _logout(BuildContext context) async {
     try {
-      // 1. Sign out from Firebase
+      await ApiService().logout();
       await FirebaseAuth.instance.signOut();
-      
-      // 2. Sign out from Google (if used)
       await GoogleSignIn().signOut();
 
       if (context.mounted) {
-        // 3. Navigate back to Login and remove all previous routes
         Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
       }
     } catch (e) {
@@ -43,84 +43,108 @@ class ProfileScreen extends StatelessWidget {
         padding: const EdgeInsets.all(24.0),
         child: Column(
           children: [
-            // User Avatar
-            Center(
-              child: CircleAvatar(
-                radius: 60,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                backgroundImage: user.photoURL != null 
-                    ? NetworkImage(user.photoURL!) 
-                    : null,
-                child: user.photoURL == null
-                    ? Text(
-                        user.displayName?.substring(0, 1).toUpperCase() ?? 'U',
-                        style: theme.textTheme.displayMedium?.copyWith(
-                          color: theme.colorScheme.onPrimaryContainer,
-                        ),
-                      )
-                    : null,
+            StaggeredEnterAnim(
+              delay: 0,
+              child: Center(
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
+                        blurRadius: 20,
+                        spreadRadius: 5,
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: 60,
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    backgroundImage: user.photoURL != null 
+                        ? NetworkImage(user.photoURL!) 
+                        : null,
+                    child: user.photoURL == null
+                        ? Text(
+                            user.displayName?.substring(0, 1).toUpperCase() ?? 'U',
+                            style: theme.textTheme.displayMedium?.copyWith(
+                              color: theme.colorScheme.onPrimaryContainer,
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 24),
-            
-            // Name
-            Text(
-              user.displayName ?? 'Citizen',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+            StaggeredEnterAnim(
+              delay: 100,
+              child: Text(
+                user.displayName ?? 'Citizen',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -0.5,
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            
-            // Email
-            Text(
-              user.email ?? 'No email',
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            StaggeredEnterAnim(
+              delay: 200,
+              child: Text(
+                user.email ?? 'No email',
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             const SizedBox(height: 48),
 
-            // Settings List
-            _ProfileMenuItem(
-              icon: Icons.notifications_outlined,
-              title: 'Notifications',
-              onTap: () {
-                // Todo: Implement notifications settings
-              },
+            StaggeredEnterAnim(
+              delay: 300,
+              child: _ProfileMenuItem(
+                icon: Icons.notifications_outlined,
+                title: 'Notifications',
+                onTap: () {},
+              ),
             ),
             const SizedBox(height: 16),
-             _ProfileMenuItem(
-              icon: Icons.language,
-              title: 'Language',
-              onTap: () {
-                // Todo: Implement language settings
-              },
+            StaggeredEnterAnim(
+              delay: 400,
+              child: _ProfileMenuItem(
+                icon: Icons.language_rounded,
+                title: 'Language',
+                onTap: () {},
+              ),
             ),
             const SizedBox(height: 16),
-            _ProfileMenuItem(
-              icon: Icons.help_outline,
-              title: 'Help & Support',
-              onTap: () {
-                 // Todo: Implement help
-              },
+            StaggeredEnterAnim(
+              delay: 500,
+              child: _ProfileMenuItem(
+                icon: Icons.help_outline_rounded,
+                title: 'Help & Support',
+                onTap: () {},
+              ),
             ),
             const SizedBox(height: 32),
 
-            // Logout Button
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _logout(context),
-                icon: const Icon(Icons.logout),
-                label: const Text('Log Out'),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  foregroundColor: theme.colorScheme.error,
-                  side: BorderSide(color: theme.colorScheme.error),
+            StaggeredEnterAnim(
+              delay: 600,
+              child: SizedBox(
+                width: double.infinity,
+                child: SpringTapWidget(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _logout(context),
+                    icon: const Icon(Icons.logout_rounded),
+                    label: const Text('Log Out'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      foregroundColor: theme.colorScheme.error,
+                      side: BorderSide(color: theme.colorScheme.error, width: 2),
+                    ),
+                  ),
                 ),
               ),
             ),
+            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -142,13 +166,16 @@ class _ProfileMenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListTile(
+    return SpringTapWidget(
       onTap: onTap,
-      leading: Icon(icon, color: theme.colorScheme.primary),
-      title: Text(title),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      tileColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: ListTile(
+        leading: Icon(icon, color: theme.colorScheme.primary, size: 28),
+        title: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 18),
+        tileColor: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      ),
     );
   }
 }
